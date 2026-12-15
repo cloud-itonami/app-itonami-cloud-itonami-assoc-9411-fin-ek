@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-assoc-9411-fin-ek
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.finekindustryrulecatalog.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-assoc-9411-fin-ek")
+  (:iri-base "https://itonami.cloud/ns/fin-ek-industry-rule-catalog#")
+
+  (class :fin-ek-industry-rule-catalog/RegulatoryRule
+    (:extends [:kotoba/Resource])
+    (:implements [:fin-ek-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :fin-ek-industry-rule-catalog/entityId)
+    (:required [:fin-ek-industry-rule-catalog/entityId :fin-ek-industry-rule-catalog/ruleCode :fin-ek-industry-rule-catalog/ruleTitle :fin-ek-industry-rule-catalog/ruleCategory :fin-ek-industry-rule-catalog/effectiveDate :fin-ek-industry-rule-catalog/revisionCount :fin-ek-industry-rule-catalog/isActive])
+    (:invariant "A RegulatoryRule must have at least one active RuleRevision; isActive is true only when the latest revision is current.")
+    (:meaning "governs"))
+
+  (class :fin-ek-industry-rule-catalog/MemberOrganization
+    (:extends [:kotoba/Resource])
+    (:implements [:fin-ek-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :fin-ek-industry-rule-catalog/entityId)
+    (:required [:fin-ek-industry-rule-catalog/entityId :fin-ek-industry-rule-catalog/orgName :fin-ek-industry-rule-catalog/membershipType :fin-ek-industry-rule-catalog/joinDate :fin-ek-industry-rule-catalog/sectorCode :fin-ek-industry-rule-catalog/complianceScore :fin-ek-industry-rule-catalog/isActiveMember])
+    (:invariant "A MemberOrganization cannot have open ComplianceObligations with dueDate in the past unless linked to a SanctionEvent.")
+    (:meaning "participates-in"))
+
+  (class :fin-ek-industry-rule-catalog/ComplianceObligation
+    (:extends [:kotoba/Resource])
+    (:implements [:fin-ek-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :fin-ek-industry-rule-catalog/entityId)
+    (:required [:fin-ek-industry-rule-catalog/entityId :fin-ek-industry-rule-catalog/obligationCode :fin-ek-industry-rule-catalog/obligationDescription :fin-ek-industry-rule-catalog/dueDate :fin-ek-industry-rule-catalog/severityLevel :fin-ek-industry-rule-catalog/isFulfilled :fin-ek-industry-rule-catalog/penaltyAmount])
+    (:invariant "A ComplianceObligation must originate from exactly one active RegulatoryRule; isFulfilled cannot be true without a corresponding passing Aud")
+    (:meaning "derives-from"))
+
+  (class :fin-ek-industry-rule-catalog/AuditRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:fin-ek-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :fin-ek-industry-rule-catalog/entityId)
+    (:required [:fin-ek-industry-rule-catalog/entityId :fin-ek-industry-rule-catalog/auditId :fin-ek-industry-rule-catalog/auditDate :fin-ek-industry-rule-catalog/auditType :fin-ek-industry-rule-catalog/findingsCount :fin-ek-industry-rule-catalog/auditResult :fin-ek-industry-rule-catalog/auditorName])
+    (:invariant "An AuditRecord must reference a ComplianceObligation; auditResult of 'fail' requires findingsCount > 0.")
+    (:meaning "verifies"))
+
+  (class :fin-ek-industry-rule-catalog/RuleRevision
+    (:extends [:kotoba/Resource])
+    (:implements [:fin-ek-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :fin-ek-industry-rule-catalog/entityId)
+    (:required [:fin-ek-industry-rule-catalog/entityId :fin-ek-industry-rule-catalog/revisionNumber :fin-ek-industry-rule-catalog/revisionDate :fin-ek-industry-rule-catalog/changeSummary :fin-ek-industry-rule-catalog/authorizingBody :fin-ek-industry-rule-catalog/isCurrent])
+    (:invariant "A SanctionEvent can only be created for a MemberOrganization with at least one unfulfilled ComplianceObligation; monetaryAmount must be >= 0")
+    (:meaning "enforces"))
+
+  (class :fin-ek-industry-rule-catalog/SanctionEvent
+    (:extends [:kotoba/Resource])
+    (:implements [:fin-ek-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :fin-ek-industry-rule-catalog/entityId)
+    (:required [:fin-ek-industry-rule-catalog/entityId :fin-ek-industry-rule-catalog/sanctionCode :fin-ek-industry-rule-catalog/sanctionType :fin-ek-industry-rule-catalog/sanctionDate :fin-ek-industry-rule-catalog/monetaryAmount :fin-ek-industry-rule-catalog/isResolved :fin-ek-industry-rule-catalog/resolutionDate])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A disciplinary or sanction action taken against a member organization for non-compliance."))
+
+  (relation :fin-ek-industry-rule-catalog/memberOrganizationHasObligations
+    (:from :fin-ek-industry-rule-catalog/MemberOrganization)
+    (:to :fin-ek-industry-rule-catalog/ComplianceObligation)
+    (:foreign-key :fin-ek-industry-rule-catalog/entityId))
+
+  (relation :fin-ek-industry-rule-catalog/regulatoryRuleGeneratesObligation
+    (:from :fin-ek-industry-rule-catalog/RegulatoryRule)
+    (:to :fin-ek-industry-rule-catalog/ComplianceObligation)
+    (:foreign-key :fin-ek-industry-rule-catalog/entityId))
+
+  (relation :fin-ek-industry-rule-catalog/complianceObligationAuditedBy
+    (:from :fin-ek-industry-rule-catalog/ComplianceObligation)
+    (:to :fin-ek-industry-rule-catalog/AuditRecord)
+    (:foreign-key :fin-ek-industry-rule-catalog/entityId))
+
+  (relation :fin-ek-industry-rule-catalog/regulatoryRuleHasRevisions
+    (:from :fin-ek-industry-rule-catalog/RegulatoryRule)
+    (:to :fin-ek-industry-rule-catalog/RuleRevision)
+    (:foreign-key :fin-ek-industry-rule-catalog/entityId))
+
+  (relation :fin-ek-industry-rule-catalog/memberOrganizationSubjectToSanction
+    (:from :fin-ek-industry-rule-catalog/MemberOrganization)
+    (:to :fin-ek-industry-rule-catalog/SanctionEvent)
+    (:foreign-key :fin-ek-industry-rule-catalog/entityId))
+
+  (action :fin-ek-industry-rule-catalog/register-new-regulatory-rule
+    (:target :fin-ek-industry-rule-catalog/RegulatoryRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new regulatory rule entry in the EK rule catalog."))
+
+  (action :fin-ek-industry-rule-catalog/assign-compliance-obligation
+    (:target :fin-ek-industry-rule-catalog/ComplianceObligation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Link a compliance obligation to a member organization based on an active regulatory rule."))
+
+  (action :fin-ek-industry-rule-catalog/record-audit-finding
+    (:target :fin-ek-industry-rule-catalog/AuditRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log a new audit record with findings against a compliance obligation."))
+
+  (action :fin-ek-industry-rule-catalog/publish-rule-revision
+    (:target :fin-ek-industry-rule-catalog/RuleRevision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new revision entry for an existing regulatory rule."))
+
+  (action :fin-ek-industry-rule-catalog/impose-sanction-event
+    (:target :fin-ek-industry-rule-catalog/SanctionEvent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a disciplinary sanction against a member organization for non-compliance."))
+
+  (action :fin-ek-industry-rule-catalog/resolve-sanction-event
+    (:target :fin-ek-industry-rule-catalog/SanctionEvent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a sanction event as resolved and record the resolution date."))
+
+)
