@@ -8,26 +8,38 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace imposeSanctionEvent {
+export namespace recordCrosswalkEdge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    conceptNodeId: {
+      displayName: 'ConceptNodeId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
+    crosswalkEdgeId: {
+      displayName: 'CrosswalkEdgeId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -41,38 +53,32 @@ export namespace imposeSanctionEvent {
       nullable: false;
       type: 'string';
     };
-    isResolved: {
-      displayName: 'IsResolved';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    monetaryAmount: {
-      displayName: 'MonetaryAmount';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
-    };
-    resolutionDate: {
-      displayName: 'ResolutionDate';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    sanctionCode: {
-      displayName: 'SanctionCode';
+    mappingRelation: {
+      displayName: 'MappingRelation';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sanctionDate: {
-      displayName: 'SanctionDate';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    targetConceptCode: {
+      displayName: 'TargetConceptCode';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
     };
-    sanctionType: {
-      displayName: 'SanctionType';
+    targetSchemeCode: {
+      displayName: 'TargetSchemeCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,30 +98,32 @@ export namespace imposeSanctionEvent {
   };
 
   /**
-   * Record a disciplinary sanction against a member organization for non-compliance.
+   * Record a verified crosswalk edge from ASSOC-9411-FIN-EK.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly conceptNodeId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+    readonly crosswalkEdgeId: ActionParam.PrimitiveType<'string'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
+    readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isResolved?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly mappingRelation: ActionParam.PrimitiveType<'string'>;
 
-    readonly monetaryAmount?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly resolutionDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sanctionCode: ActionParam.PrimitiveType<'string'>;
+    readonly targetConceptCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly sanctionDate: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly sanctionType: ActionParam.PrimitiveType<'string'>;
+    readonly targetSchemeCode: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,69 +133,70 @@ export namespace imposeSanctionEvent {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a disciplinary sanction against a member organization for non-compliance.
+     * Record a verified crosswalk edge from ASSOC-9411-FIN-EK.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: imposeSanctionEvent.Params,
+      args: recordCrosswalkEdge.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<imposeSanctionEvent.Params>,
+      args: ReadonlyArray<recordCrosswalkEdge.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Record a disciplinary sanction against a member organization for non-compliance.
+ * Record a verified crosswalk edge from ASSOC-9411-FIN-EK.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [conceptNodeId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} crosswalkEdgeId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isResolved]
- * @param {ActionParam.PrimitiveType<"double">} [monetaryAmount]
- * @param {ActionParam.PrimitiveType<"timestamp">} [resolutionDate]
- * @param {ActionParam.PrimitiveType<"string">} sanctionCode
- * @param {ActionParam.PrimitiveType<"timestamp">} sanctionDate
- * @param {ActionParam.PrimitiveType<"string">} sanctionType
+ * @param {ActionParam.PrimitiveType<"string">} mappingRelation
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} targetConceptCode
+ * @param {ActionParam.PrimitiveType<"string">} targetSchemeCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface imposeSanctionEvent extends ActionDefinition<imposeSanctionEvent.Signatures> {
+export interface recordCrosswalkEdge extends ActionDefinition<recordCrosswalkEdge.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'imposeSanctionEvent';
-    description: 'Record a disciplinary sanction against a member organization for non-compliance.';
-    displayName: 'Impose Sanction Event';
+    apiName: 'recordCrosswalkEdge';
+    description: 'Record a verified crosswalk edge from ASSOC-9411-FIN-EK.';
+    displayName: 'Record Crosswalk Edge';
     modifiedEntities: {
-      SanctionEvent: {
+      Assoc9411FinEkCrosswalkEdge: {
         created: true;
         modified: false;
       };
     };
-    parameters: imposeSanctionEvent.ParamsDefinition;
-    rid: 'ri.action.impose-sanction-event';
+    parameters: recordCrosswalkEdge.ParamsDefinition;
+    rid: 'ri.action.record-crosswalk-edge';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'impose-sanction-event';
+    unsanitizedApiName: 'record-crosswalk-edge';
 
-    signatures: imposeSanctionEvent.Signatures;
+    signatures: recordCrosswalkEdge.Signatures;
   };
-  apiName: 'imposeSanctionEvent';
+  apiName: 'recordCrosswalkEdge';
   type: 'action';
-  unsanitizedApiName: 'impose-sanction-event';
+  unsanitizedApiName: 'record-crosswalk-edge';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const imposeSanctionEvent: imposeSanctionEvent = {
-  apiName: 'imposeSanctionEvent',
+export const recordCrosswalkEdge: recordCrosswalkEdge = {
+  apiName: 'recordCrosswalkEdge',
   type: 'action',
-  unsanitizedApiName: 'impose-sanction-event',
+  unsanitizedApiName: 'record-crosswalk-edge',
   osdkMetadata: $osdkMetadata,
 };
