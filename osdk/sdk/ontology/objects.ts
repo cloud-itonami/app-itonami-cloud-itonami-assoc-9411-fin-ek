@@ -1,6 +1,6 @@
-export { AuditRecord } from './objects/AuditRecord.js';
-export { ComplianceObligation } from './objects/ComplianceObligation.js';
-export { MemberOrganization } from './objects/MemberOrganization.js';
-export { RegulatoryRule } from './objects/RegulatoryRule.js';
-export { RuleRevision } from './objects/RuleRevision.js';
-export { SanctionEvent } from './objects/SanctionEvent.js';
+export { Assoc9411FinEkConceptNode } from './objects/Assoc9411FinEkConceptNode.js';
+export { Assoc9411FinEkCrosswalkEdge } from './objects/Assoc9411FinEkCrosswalkEdge.js';
+export { Assoc9411FinEkReceipt } from './objects/Assoc9411FinEkReceipt.js';
+export { Assoc9411FinEkSchemeEntry } from './objects/Assoc9411FinEkSchemeEntry.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
